@@ -1,0 +1,3 @@
+# Hairline • threshold • near miss
+Ordinary non-decorative text in a solid sRGB pair needs 4.5:1 for WCAG 2.2 AA (SC 1.4.3). A button label in normal type is text; don't let its button shape choose the lower cutoff. Compare before rounding. Grey #777777 on white (~4.478) is a miss even if a one-decimal readout displays 4.5. Grey #767676 passes. For demonstrably large text (at least 18 pt normal or 14 pt bold, subject to script/font equivalents) the cutoff is 3:1 instead. If the size or weight is uncertain, check the normal target and request the missing evidence. Do not turn a pair check into a site conformity statement.
+Reference: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html

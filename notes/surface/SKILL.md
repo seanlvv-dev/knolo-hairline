@@ -1,0 +1,3 @@
+# Hairline • surface • sRGB
+Only compare two known, opaque, solid sRGB colors. Flag a gradient, transparency, photo, or missing background for manual review; one convenient sample is not enough. Work on the intended foreground and background, not anti-aliased edge pixels. For each 8-bit channel divide by 255 to get s. Linearize it as s/12.92 if s <= 0.04045, otherwise ((s+0.055)/1.055)^2.4. Relative luminance L is 0.2126 times linear red plus 0.7152 times linear green plus 0.0722 times linear blue. Contrast is (max(L1,L2)+0.05)/(min(L1,L2)+0.05). White against black is 21:1; swapping those colors must not change the result.
+Reference: https://www.w3.org/TR/WCAG22/#dfn-relative-luminance

@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline';connect-src 'none'">
+<title>Hairline • contrast proofs</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f1e8;color:#102c24;max-width:980px;margin:0 auto;padding:clamp(15px,4vw,46px);font:16px/1.55 system-ui,sans-serif}header,footer,.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header,footer{border-block:1px solid #75857b;padding:14px 0;font:600 13px/1.45 ui-monospace,monospace;letter-spacing:.04em}h1{font:normal clamp(43px,7vw,71px)/1 Georgia,serif;letter-spacing:-.04em;margin:.5em 0 .3em}p{margin:0 0 16px}main{display:grid;grid-template-columns:1.18fr 1fr;border:1px solid #88958c;background:white;margin:26px 0}section{padding:clamp(18px,3vw,30px);min-width:0}section+section{background:#102c24;color:white}label{display:block;font-size:14px;font-weight:600}input:not([type=checkbox]){display:block;background:#f6f6f1;color:#102c24;width:100%;border:1px solid #8a9c93;padding:10px;border-radius:2px;font:17px ui-monospace,monospace;margin:5px 0 16px}input[type=checkbox]{height:18px;width:18px;vertical-align:middle;accent-color:#24624d}button{font:inherit;border:1px solid #527464;background:transparent;color:#153f2f;padding:6px 12px;cursor:pointer;border-radius:3px;margin:3px 4px 2px 0}button:hover{background:#e8f1de}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #0486e1;outline-offset:3px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}#preview{padding:24px 10px;margin:20px 0;text-align:center;border:1px dashed #768479;overflow-wrap:anywhere}#status{font:600 16px ui-monospace,monospace;letter-spacing:.05em}#score{display:block;color:#ecfbb4;font:normal 49px/1 Georgia,serif;margin:22px 0 12px}#fix{background:#dafa9c;color:#163225;padding:9px 14px;font-weight:650}#why{margin:20px 0 0}small{font-size:13px}a{color:inherit;text-underline-offset:3px}article{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:20px 0 24px}article div{border-left:2px solid #527464;padding-left:12px}article p{font-size:14px;margin:6px 0 10px}article a{font-size:14px}footer{font-weight:400;letter-spacing:0}h2{font:normal 26px Georgia,serif}#fix[hidden]{display:none}@media(max-width:680px){main,article{grid-template-columns:1fr}#score{font-size:40px}body{font-size:15px}}
+</style>
+<header><span>HAIRLINE / 01</span><span>● LOCAL ONLY · AA TEXT</span></header>
+<h1>4.5 isn't always enough.</h1><p>A rounded label can hide a miss. Check the exact pair, try a neutral repair and inspect the reasoning behind it.</p>
+<main><section>
+<div class="pair"><label>Ink · #RRGGBB<input id="ink" value="#777777" spellcheck="false"></label><label>Paper · #RRGGBB<input id="paper" value="#ffffff" spellcheck="false"></label></div>
+<label><input type="checkbox" id="large"> I confirm large text: 18 pt, or 14 pt bold</label>
+<div id="preview" aria-hidden="true">Platform 8  ·  Northbound</div>
+<button id="edge">Near miss</button><button id="brand">Brand color</button><button id="alpha">Alpha</button>
+</section><section aria-live="polite"><div class="top"><span id="status"></span><small id="target"></small></div><output id="score"></output><p id="detail"></p><button id="fix" hidden></button><p id="why"></p></section></main>
+<h2>Read the receipts</h2>
+<p>Each card links to an actual Knolo query. A valid receipt checks the retrieved evidence, not whether our conclusion is true.</p>
+<article id="cards"></article>
+<footer><span>Solids only. Not a full WCAG audit.</span><a href="README.md">Verification guide</a><a href="pack/pin.json">Pack pin</a></footer>
+<script src="colors.js"></script>
+<script>
+const el=id=>document.getElementById(id);
+for(const [id,title,summary] of [['surface','01 · Surface','Unpack the sRGB transfer curve. Stop at images and alpha.'],['threshold','02 · Threshold','Compare first. Only round the label.'],['remedy','03 · Remedy','Search all 256 greys. Recheck the suggested pair.']]){
+ const box=document.createElement('div');box.id=id;
+ box.innerHTML='<strong>'+title+'</strong><p>'+summary+'</p><a href="notes/'+id+'/SKILL.md">Note</a> · <a href="proof/'+id+'.receipt.json">Bundle</a> · <a href="proof/'+id+'.verify.txt">Verify</a> · <a href="proof/'+id+'.cite.txt">Cite</a>';
+ el('cards').append(box);
+}
+function render(){
+ const a=el('ink').value.trim(),b=el('paper').value.trim(),large=el('large').checked;
+ const r=Hairline.measure(a,b,large),manual=r.decision==='REVIEW';
+ el('status').textContent=r.decision;
+ el('target').textContent=manual?'CHECK INPUT':'Need '+r.minimum+':1';
+ el('score').textContent=manual?'Manual check':r.contrast.toFixed(5)+':1';
+ const preview=el('preview');preview.style.color=manual?'#102c24':a;preview.style.background=manual?'#f2f2ec':b;preview.style.fontSize=large?'24px':'16px';
+ preview.textContent=manual?'No solid pair to preview':'Platform 8  ·  Northbound';
+ const fix=el('fix'),s=r.suggestion;fix.hidden=!s;
+ el('detail').textContent=manual?'Use two opaque six-digit hex colors. A translucent, textured or unknown surface needs review.':'Rounded to one decimal: '+r.contrast.toFixed(1)+':1. The decision uses the full value.';
+ el('why').textContent=s?(s.neutral?'Smallest neutral code change':'Neutral fallback, not brand approval')+' → '+s.contrast.toFixed(5)+':1. Recheck every state.':manual?'Read 01 · Surface.':'Only this pair and text size passed.';
+ if(s){fix.textContent='Try '+s.ink;fix.onclick=()=>{el('ink').value=s.ink;render();el('ink').focus()}}
+}
+for(const id of ['ink','paper','large'])el(id).oninput=render;
+for(const [id,ink,paper] of [['edge','#777777','#ffffff'],['brand','#ce6843','#fffbec'],['alpha','#22222288','#ffffff']])el(id).onclick=()=>{el('ink').value=ink;el('paper').value=paper;el('large').checked=false;render()};
+render();
+</script></html>
